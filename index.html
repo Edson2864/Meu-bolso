@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Meu Bolso</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:22px}
+h1{font-size:27px;margin-bottom:5px}
+.sub{color:#9ca3af;margin-bottom:25px}
+.card{background:#1e293b;padding:20px;border-radius:16px;margin-bottom:15px}
+.saldo{font-size:32px;font-weight:bold;margin-top:12px}
+.resumo{display:flex;gap:12px}
+.resumo .card{flex:1;min-width:0}
+.valor{font-size:20px;font-weight:bold;margin-top:10px}
+.verde{color:#4ade80}
+.vermelho{color:#fb7185}
+label{display:block;margin:14px 0 7px;color:#cbd5e1}
+input,select{width:100%;padding:14px;border:0;border-radius:9px;background:#334155;color:white;font-size:16px}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#22c55e;color:#07130b;font-size:16px;font-weight:bold;margin-top:18px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #334155;gap:10px}
+.item small{display:block;color:#9ca3af;margin-top:5px}
+.excluir{width:auto;margin:0;padding:8px 12px;background:#475569;color:white}
+h2{font-size:19px}
+</style>
+</head>
+<body>
+
+<h1>Meu Bolso 💰</h1>
+<p class="sub">Controle seus ganhos e gastos.</p>
+
+<div class="card">
+<span>Saldo disponível</span>
+<div class="saldo" id="saldo">R$ 0,00</div>
+</div>
+
+<div class="resumo">
+<div class="card">
+<span>Entradas</span>
+<div class="valor verde" id="entradas">R$ 0,00</div>
+</div>
+<div class="card">
+<span>Saídas</span>
+<div class="valor vermelho" id="saidas">R$ 0,00</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Nova movimentação</h2>
+
+<label>Tipo</label>
+<select id="tipo">
+<option value="entrada">Ganho / Entrada</option>
+<option value="saida">Gasto / Saída</option>
+</select>
+
+<label>Descrição</label>
+<input id="descricao" placeholder="Ex: Salário, comida...">
+
+<label>Valor (R$)</label>
+<input id="valor" type="number" min="0.01" step="0.01" placeholder="0,00">
+
+<button onclick="adicionar()">Adicionar movimentação</button>
+</div>
+
+<div class="card">
+<h2>Histórico</h2>
+<div id="historico"></div>
+</div>
+
+<script>
+let dados=JSON.parse(localStorage.getItem("meuBolso"))||[];
+
+function dinheiro(valor){
+return valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function atualizar(){
+let entradas=0,saidas=0;
+
+dados.forEach(item=>{
+if(item.tipo==="entrada")entradas+=item.valor;
+else saidas+=item.valor;
+});
+
+document.getElementById("saldo").textContent=dinheiro(entradas-saidas);
+document.getElementById("entradas").textContent=dinheiro(entradas);
+document.getElementById("saidas").textContent=dinheiro(saidas);
+
+let lista=document.getElementById("historico");
+lista.innerHTML="";
+
+if(dados.length===0){
+lista.innerHTML="<p style='color:#9ca3af'>Nenhuma movimentação ainda.</p>";
+}
+
+dados.slice().reverse().forEach(item=>{
+let div=document.createElement("div");
+div.className="item";
+
+let info=document.createElement("div");
+let nome=document.createElement("strong");
+nome.textContent=item.descricao;
+
+let data=document.createElement("small");
+data.textContent=item.data;
+info.append(nome,data);
+
+let direita=document.createElement("div");
+direita.style.textAlign="right";
+
+let preco=document.createElement("strong");
+preco.className=item.tipo==="entrada"?"verde":"vermelho";
+preco.textContent=(item.tipo==="entrada"?"+ ":"- ")+dinheiro(item.valor);
+
+let excluir=document.createElement("button");
+excluir.className="excluir";
+excluir.textContent="Excluir";
+excluir.onclick=()=>remover(item.id);
+
+direita.append(preco,excluir);
+div.append(info,direita);
+lista.append(div);
+});
+}
+
+function adicionar(){
+let tipo=document.getElementById("tipo").value;
+let descricao=document.getElementById("descricao").value.trim();
+let valor=Number(document.getElementById("valor").value);
+
+if(!descricao||!Number.isFinite(valor)||valor<=0){
+alert("Preencha a descrição e um valor válido.");
+return;
+}
+
+dados.push({
+id:Date.now(),
+tipo,
+descricao,
+valor,
+data:new Date().toLocaleDateString("pt-BR")
+});
+
+salvar();
+document.getElementById("descricao").value="";
+document.getElementById("valor").value="";
+}
+
+function remover(id){
+if(confirm("Deseja excluir esta movimentação?")){
+dados=dados.filter(item=>item.id!==id);
+salvar();
+}
+}
+
+function salvar(){
+localStorage.setItem("meuBolso",JSON.stringify(dados));
+atualizar();
+}
+
+atualizar();
+</script>
+</body>
+</html>
