@@ -8,10 +8,11 @@
 <title>Meu Bolso</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:22px}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
 h1{font-size:27px;margin-bottom:5px}
+h2{font-size:20px}
 .sub{color:#9ca3af;margin-bottom:25px}
-.card{background:#1e293b;padding:20px;border-radius:16px;margin-bottom:15px}
+.card{background:#1e293b;padding:20px;border-radius:17px;margin-bottom:15px}
 .saldo{font-size:32px;font-weight:bold;margin-top:12px}
 .resumo{display:flex;gap:12px}
 .resumo .card{flex:1;min-width:0}
@@ -20,11 +21,30 @@ h1{font-size:27px;margin-bottom:5px}
 .vermelho{color:#fb7185}
 label{display:block;margin:14px 0 7px;color:#cbd5e1}
 input,select{width:100%;padding:14px;border:0;border-radius:9px;background:#334155;color:white;font-size:16px}
-button{width:100%;padding:15px;border:0;border-radius:10px;background:#22c55e;color:#07130b;font-size:16px;font-weight:bold;margin-top:18px}
+button{padding:14px;border:0;border-radius:10px;background:#22c55e;color:#07130b;font-size:15px;font-weight:bold;margin-top:12px}
+button:active{opacity:.8}
+.principal{width:100%;padding:16px}
+.secundario{background:#475569;color:white}
 .item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #334155;gap:10px}
 .item small{display:block;color:#9ca3af;margin-top:5px}
-.excluir{width:auto;margin:0;padding:8px 12px;background:#475569;color:white}
-h2{font-size:19px}
+.excluir,.editar{width:auto;margin:5px 0 0;padding:8px 10px;font-size:13px}
+.excluir{background:#7f3345;color:white}
+.editar{background:#475569;color:white;margin-right:4px}
+.filtros{display:flex;gap:10px;align-items:center}
+.filtros input{flex:1;min-width:0}
+.mini{font-size:13px;color:#9ca3af}
+.grafico{width:100%;height:230px;display:block}
+.legenda{display:flex;justify-content:center;gap:20px;font-size:13px;color:#cbd5e1}
+.ponto{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.acoes{display:flex;gap:10px}
+.acoes button{flex:1}
+.vazio{color:#9ca3af;text-align:center;padding:15px}
+@media(max-width:360px){
+body{padding:12px}
+.card{padding:15px}
+.valor{font-size:17px}
+.item{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -33,18 +53,48 @@ h2{font-size:19px}
 <p class="sub">Controle seus ganhos e gastos.</p>
 
 <div class="card">
-<span>Saldo disponível</span>
+<span>Saldo disponível total</span>
 <div class="saldo" id="saldo">R$ 0,00</div>
 </div>
 
 <div class="resumo">
 <div class="card">
-<span>Entradas</span>
+<span>Entradas totais</span>
 <div class="valor verde" id="entradas">R$ 0,00</div>
 </div>
 <div class="card">
-<span>Saídas</span>
+<span>Saídas totais</span>
 <div class="valor vermelho" id="saidas">R$ 0,00</div>
+</div>
+</div>
+
+<div class="card">
+<h2>📅 Resumo mensal</h2>
+<label>Escolha o mês</label>
+<input type="month" id="mes" onchange="atualizar()">
+
+<div class="resumo">
+<div class="card">
+<span>Ganhos do mês</span>
+<div class="valor verde" id="ganhosMes">R$ 0,00</div>
+</div>
+<div class="card">
+<span>Gastos do mês</span>
+<div class="valor vermelho" id="gastosMes">R$ 0,00</div>
+</div>
+</div>
+
+<span>Saldo do mês</span>
+<div class="saldo" id="saldoMes">R$ 0,00</div>
+</div>
+
+<div class="card">
+<h2>📊 Gráfico financeiro</h2>
+<p class="mini">Comparação dos últimos seis meses.</p>
+<canvas id="grafico" class="grafico"></canvas>
+<div class="legenda">
+<span><i class="ponto" style="background:#4ade80"></i>Entradas</span>
+<span><i class="ponto" style="background:#fb7185"></i>Saídas</span>
 </div>
 </div>
 
@@ -57,47 +107,111 @@ h2{font-size:19px}
 <option value="saida">Gasto / Saída</option>
 </select>
 
+<label>Categoria</label>
+<select id="categoria">
+<option>Salário</option>
+<option>Entregas</option>
+<option>Alimentação</option>
+<option>Transporte</option>
+<option>Moradia</option>
+<option>Contas</option>
+<option>Lazer</option>
+<option>Compras</option>
+<option>Saúde</option>
+<option>Outros</option>
+</select>
+
 <label>Descrição</label>
 <input id="descricao" placeholder="Ex: Salário, comida...">
 
 <label>Valor (R$)</label>
 <input id="valor" type="number" min="0.01" step="0.01" placeholder="0,00">
 
-<button onclick="adicionar()">Adicionar movimentação</button>
+<button class="principal" id="botaoSalvar" onclick="adicionar()">Adicionar movimentação</button>
+<button class="principal secundario" id="cancelarEdicao" onclick="cancelarEdicao()" style="display:none">Cancelar edição</button>
 </div>
 
 <div class="card">
-<h2>Histórico</h2>
+<h2>📋 Histórico</h2>
 <div id="historico"></div>
+</div>
+
+<div class="card">
+<h2>💾 Segurança dos dados</h2>
+<p class="mini">Salve uma cópia dos seus registros para não correr o risco de perdê-los.</p>
+<div class="acoes">
+<button onclick="backup()">Fazer backup</button>
+<button class="secundario" onclick="document.getElementById('arquivo').click()">Restaurar</button>
+</div>
+<input type="file" id="arquivo" accept=".json,application/json" style="display:none" onchange="restaurar(event)">
 </div>
 
 <script>
 let dados=JSON.parse(localStorage.getItem("meuBolso"))||[];
+let editando=null;
 
 function dinheiro(valor){
-return valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+return valor.toLocaleString("pt-BR",{
+style:"currency",currency:"BRL"
+});
+}
+
+function dataISO(item){
+if(item.dataISO) return item.dataISO;
+
+if(item.data){
+let p=item.data.split("/");
+if(p.length===3){
+return p[2]+"-"+p[1].padStart(2,"0")+"-"+p[0].padStart(2,"0");
+}
+}
+
+return "";
+}
+
+function mesAtual(){
+let d=new Date();
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 }
 
 function atualizar(){
+
 let entradas=0,saidas=0;
 
 dados.forEach(item=>{
-if(item.tipo==="entrada")entradas+=item.valor;
-else saidas+=item.valor;
+if(item.tipo==="entrada") entradas+=Number(item.valor);
+else saidas+=Number(item.valor);
 });
 
 document.getElementById("saldo").textContent=dinheiro(entradas-saidas);
 document.getElementById("entradas").textContent=dinheiro(entradas);
 document.getElementById("saidas").textContent=dinheiro(saidas);
 
+let mes=document.getElementById("mes").value||mesAtual();
+
+let mensal=dados.filter(item=>dataISO(item).startsWith(mes));
+
+let em=0,sm=0;
+
+mensal.forEach(item=>{
+if(item.tipo==="entrada") em+=Number(item.valor);
+else sm+=Number(item.valor);
+});
+
+document.getElementById("ganhosMes").textContent=dinheiro(em);
+document.getElementById("gastosMes").textContent=dinheiro(sm);
+document.getElementById("saldoMes").textContent=dinheiro(em-sm);
+
 let lista=document.getElementById("historico");
 lista.innerHTML="";
 
-if(dados.length===0){
-lista.innerHTML="<p style='color:#9ca3af'>Nenhuma movimentação ainda.</p>";
+let ordenados=dados.slice().reverse();
+
+if(ordenados.length===0){
+lista.innerHTML="<p class='vazio'>Nenhuma movimentação ainda.</p>";
 }
 
-dados.slice().reverse().forEach(item=>{
+ordenados.forEach(item=>{
 let div=document.createElement("div");
 div.className="item";
 
@@ -106,7 +220,8 @@ let nome=document.createElement("strong");
 nome.textContent=item.descricao;
 
 let data=document.createElement("small");
-data.textContent=item.data;
+data.textContent=(item.categoria||"Outros")+" • "+(item.data||"");
+
 info.append(nome,data);
 
 let direita=document.createElement("div");
@@ -114,21 +229,33 @@ direita.style.textAlign="right";
 
 let preco=document.createElement("strong");
 preco.className=item.tipo==="entrada"?"verde":"vermelho";
-preco.textContent=(item.tipo==="entrada"?"+ ":"- ")+dinheiro(item.valor);
+preco.textContent=(item.tipo==="entrada"?"+ ":"- ")+dinheiro(Number(item.valor));
+
+let botoes=document.createElement("div");
+
+let editar=document.createElement("button");
+editar.className="editar";
+editar.textContent="Editar";
+editar.onclick=()=>editarItem(item.id);
 
 let excluir=document.createElement("button");
 excluir.className="excluir";
 excluir.textContent="Excluir";
 excluir.onclick=()=>remover(item.id);
 
-direita.append(preco,excluir);
+botoes.append(editar,excluir);
+direita.append(preco,botoes);
 div.append(info,direita);
 lista.append(div);
 });
+
+desenharGrafico();
 }
 
 function adicionar(){
+
 let tipo=document.getElementById("tipo").value;
+let categoria=document.getElementById("categoria").value;
 let descricao=document.getElementById("descricao").value.trim();
 let valor=Number(document.getElementById("valor").value);
 
@@ -137,17 +264,68 @@ alert("Preencha a descrição e um valor válido.");
 return;
 }
 
+if(editando!==null){
+
+let item=dados.find(x=>x.id===editando);
+
+if(item){
+item.tipo=tipo;
+item.categoria=categoria;
+item.descricao=descricao;
+item.valor=valor;
+}
+
+editando=null;
+
+}else{
+
+let agora=new Date();
+let iso=agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0")+"-"+String(agora.getDate()).padStart(2,"0");
+
 dados.push({
 id:Date.now(),
 tipo,
+categoria,
 descricao,
 valor,
-data:new Date().toLocaleDateString("pt-BR")
+data:agora.toLocaleDateString("pt-BR"),
+dataISO:iso
 });
 
+}
+
 salvar();
+limparFormulario();
+}
+
+function editarItem(id){
+
+let item=dados.find(x=>x.id===id);
+if(!item)return;
+
+editando=id;
+
+document.getElementById("tipo").value=item.tipo;
+document.getElementById("categoria").value=item.categoria||"Outros";
+document.getElementById("descricao").value=item.descricao;
+document.getElementById("valor").value=item.valor;
+
+document.getElementById("botaoSalvar").textContent="Salvar alterações";
+document.getElementById("cancelarEdicao").style.display="block";
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelarEdicao(){
+editando=null;
+limparFormulario();
+}
+
+function limparFormulario(){
 document.getElementById("descricao").value="";
 document.getElementById("valor").value="";
+document.getElementById("botaoSalvar").textContent="Adicionar movimentação";
+document.getElementById("cancelarEdicao").style.display="none";
 }
 
 function remover(id){
@@ -162,7 +340,134 @@ localStorage.setItem("meuBolso",JSON.stringify(dados));
 atualizar();
 }
 
+function desenharGrafico(){
+
+let canvas=document.getElementById("grafico");
+let largura=canvas.clientWidth;
+let altura=230;
+let escala=window.devicePixelRatio||1;
+
+canvas.width=largura*escala;
+canvas.height=altura*escala;
+
+let ctx=canvas.getContext("2d");
+ctx.scale(escala,escala);
+ctx.clearRect(0,0,largura,altura);
+
+let meses=[];
+let selecionado=document.getElementById("mes").value||mesAtual();
+let partes=selecionado.split("-");
+
+let ano=Number(partes[0]);
+let mes=Number(partes[1])-1;
+
+for(let i=5;i>=0;i--){
+let d=new Date(ano,mes-i,1);
+meses.push({
+chave:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),
+nome:d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")
+});
+}
+
+let totais=meses.map(m=>{
+let entrada=0,saida=0;
+
+dados.forEach(item=>{
+if(dataISO(item).startsWith(m.chave)){
+if(item.tipo==="entrada") entrada+=Number(item.valor);
+else saida+=Number(item.valor);
+}
+});
+
+return {entrada,saida};
+});
+
+let maximo=Math.max(1,...totais.flatMap(t=>[t.entrada,t.saida]));
+let topo=15;
+let base=altura-35;
+let disponivel=base-topo;
+let grupo=largura/6;
+let barra=Math.min(17,grupo*0.25);
+
+ctx.font="11px Arial";
+ctx.textAlign="center";
+
+meses.forEach((m,i)=>{
+let x=grupo*i+grupo/2;
+let t=totais[i];
+
+let h1=(t.entrada/maximo)*disponivel;
+let h2=(t.saida/maximo)*disponivel;
+
+ctx.fillStyle="#4ade80";
+ctx.fillRect(x-barra-2,base-h1,barra,h1);
+
+ctx.fillStyle="#fb7185";
+ctx.fillRect(x+2,base-h2,barra,h2);
+
+ctx.fillStyle="#cbd5e1";
+ctx.fillText(m.nome,x,altura-12);
+});
+
+}
+
+function backup(){
+
+let arquivo=new Blob(
+[JSON.stringify(dados,null,2)],
+{type:"application/json"}
+);
+
+let url=URL.createObjectURL(arquivo);
+let a=document.createElement("a");
+
+a.href=url;
+a.download="meu-bolso-backup.json";
+a.click();
+
+URL.revokeObjectURL(url);
+}
+
+function restaurar(event){
+
+let arquivo=event.target.files[0];
+if(!arquivo)return;
+
+let leitor=new FileReader();
+
+leitor.onload=function(){
+
+try{
+let importados=JSON.parse(leitor.result);
+
+if(!Array.isArray(importados)){
+throw new Error("Arquivo inválido");
+}
+
+if(!confirm("Restaurar este backup? Os registros atuais serão substituídos.")){
+return;
+}
+
+dados=importados;
+salvar();
+alert("Backup restaurado com sucesso!");
+
+}catch(e){
+alert("Não foi possível ler o arquivo de backup.");
+}
+
+event.target.value="";
+};
+
+leitor.readAsText(arquivo);
+}
+
+document.getElementById("mes").value=mesAtual();
+
+window.addEventListener("resize",desenharGrafico);
+
 atualizar();
+
 </script>
 </body>
 </html>
