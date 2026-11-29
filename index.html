@@ -3,471 +3,535 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>Meu Bolso</title>
+<title>Meu Bolso 3.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
-h1{font-size:27px;margin-bottom:5px}
-h2{font-size:20px}
-.sub{color:#9ca3af;margin-bottom:25px}
-.card{background:#1e293b;padding:20px;border-radius:17px;margin-bottom:15px}
-.saldo{font-size:32px;font-weight:bold;margin-top:12px}
-.resumo{display:flex;gap:12px}
-.resumo .card{flex:1;min-width:0}
-.valor{font-size:20px;font-weight:bold;margin-top:10px}
-.verde{color:#4ade80}
-.vermelho{color:#fb7185}
-label{display:block;margin:14px 0 7px;color:#cbd5e1}
-input,select{width:100%;padding:14px;border:0;border-radius:9px;background:#334155;color:white;font-size:16px}
-button{padding:14px;border:0;border-radius:10px;background:#22c55e;color:#07130b;font-size:15px;font-weight:bold;margin-top:12px}
-button:active{opacity:.8}
-.principal{width:100%;padding:16px}
-.secundario{background:#475569;color:white}
-.item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #334155;gap:10px}
-.item small{display:block;color:#9ca3af;margin-top:5px}
-.excluir,.editar{width:auto;margin:5px 0 0;padding:8px 10px;font-size:13px}
-.excluir{background:#7f3345;color:white}
-.editar{background:#475569;color:white;margin-right:4px}
-.filtros{display:flex;gap:10px;align-items:center}
-.filtros input{flex:1;min-width:0}
-.mini{font-size:13px;color:#9ca3af}
-.grafico{width:100%;height:230px;display:block}
-.legenda{display:flex;justify-content:center;gap:20px;font-size:13px;color:#cbd5e1}
-.ponto{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.acoes{display:flex;gap:10px}
-.acoes button{flex:1}
-.vazio{color:#9ca3af;text-align:center;padding:15px}
-@media(max-width:360px){
-body{padding:12px}
-.card{padding:15px}
-.valor{font-size:17px}
-.item{flex-wrap:wrap}
-}
+body{margin:0;padding:16px;background:#101827;color:white;font-family:Arial,sans-serif}
+.container{max-width:700px;margin:auto}
+header{margin:8px 0 22px}
+h1{margin:0;font-size:26px}
+h2{font-size:18px;margin:0 0 15px}
+small,.muted{color:#a9b7ca}
+.card{background:#1b293d;border:1px solid #293a52;border-radius:15px;padding:17px;margin-bottom:15px}
+.balance{background:linear-gradient(135deg,#176b55,#174b50)}
+.balance strong{display:block;font-size:30px;margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.stat{background:#172438;border-radius:10px;padding:12px}
+.stat strong{display:block;margin-top:7px;font-size:17px}
+.green{color:#42d69a}
+.red{color:#ff7777}
+input,select{width:100%;padding:13px;margin:6px 0 12px;border:1px solid #35465e;border-radius:9px;background:#101c2e;color:white;font-size:15px}
+label{font-size:13px;color:#bac8da}
+button{border:0;border-radius:9px;padding:12px 14px;background:#20a879;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button.secondary{background:#34445b}
+button.danger{background:#a83e4b}
+button.small{padding:8px 10px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.transaction{padding:13px 0;border-bottom:1px solid #304056}
+.transaction:last-child{border:0}
+.transaction-top{display:flex;justify-content:space-between;gap:10px}
+.transaction-top>strong{white-space:nowrap}
+.month-row{display:flex;gap:10px}
+.month-row select{margin:0}
+.chart{height:150px;display:flex;align-items:end;justify-content:space-around;gap:8px;padding-top:12px}
+.bar-group{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px}
+.bar{width:75%;max-width:35px;min-height:2px;border-radius:5px 5px 0 0;background:#20a879}
+.bar-label{font-size:10px;color:#a9b7ca}
+.bar-value{font-size:9px;color:#a9b7ca}
+.goal{border:1px solid #35465e;border-radius:12px;padding:13px;margin-top:12px}
+.goal-top{display:flex;justify-content:space-between;gap:8px}
+.progress{height:10px;background:#101827;border-radius:20px;overflow:hidden;margin:12px 0 8px}
+.progress-fill{height:100%;background:#20c58b;border-radius:20px}
+.goal-info{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#a9b7ca}
+.empty{text-align:center;color:#8798b0;padding:18px 5px;font-size:14px}
+.hidden{display:none}
+footer{text-align:center;color:#63748c;font-size:12px;padding:20px}
 </style>
 </head>
 <body>
+<div class="container">
 
-<h1>Meu Bolso 💰</h1>
-<p class="sub">Controle seus ganhos e gastos.</p>
+<header>
+<h1>💰 Meu Bolso</h1>
+<small>Sua vida financeira • Versão 3.0</small>
+</header>
 
-<div class="card">
-<span>Saldo disponível total</span>
-<div class="saldo" id="saldo">R$ 0,00</div>
+<section class="card balance">
+<small>Saldo atual</small>
+<strong id="saldo">R$ 0,00</strong>
+<div class="stats">
+<div class="stat">
+<small>Entradas</small>
+<strong class="green" id="totalEntradas">R$ 0,00</strong>
 </div>
+<div class="stat">
+<small>Saídas</small>
+<strong class="red" id="totalSaidas">R$ 0,00</strong>
+</div>
+</div>
+</section>
 
-<div class="resumo">
-<div class="card">
-<span>Entradas totais</span>
-<div class="valor verde" id="entradas">R$ 0,00</div>
+<section class="card">
+<h2>📊 Resumo mensal</h2>
+<div class="month-row">
+<select id="mesFiltro" onchange="renderizar()"></select>
 </div>
-<div class="card">
-<span>Saídas totais</span>
-<div class="valor vermelho" id="saidas">R$ 0,00</div>
+<div class="stats">
+<div class="stat">
+<small>Entradas do mês</small>
+<strong class="green" id="mesEntradas">R$ 0,00</strong>
+</div>
+<div class="stat">
+<small>Saídas do mês</small>
+<strong class="red" id="mesSaidas">R$ 0,00</strong>
 </div>
 </div>
+</section>
 
-<div class="card">
-<h2>📅 Resumo mensal</h2>
-<label>Escolha o mês</label>
-<input type="month" id="mes" onchange="atualizar()">
+<section class="card">
+<h2>📈 Últimos 6 meses</h2>
+<div class="chart" id="grafico"></div>
+</section>
 
-<div class="resumo">
-<div class="card">
-<span>Ganhos do mês</span>
-<div class="valor verde" id="ganhosMes">R$ 0,00</div>
-</div>
-<div class="card">
-<span>Gastos do mês</span>
-<div class="valor vermelho" id="gastosMes">R$ 0,00</div>
-</div>
-</div>
-
-<span>Saldo do mês</span>
-<div class="saldo" id="saldoMes">R$ 0,00</div>
-</div>
-
-<div class="card">
-<h2>📊 Gráfico financeiro</h2>
-<p class="mini">Comparação dos últimos seis meses.</p>
-<canvas id="grafico" class="grafico"></canvas>
-<div class="legenda">
-<span><i class="ponto" style="background:#4ade80"></i>Entradas</span>
-<span><i class="ponto" style="background:#fb7185"></i>Saídas</span>
-</div>
-</div>
-
-<div class="card">
-<h2>Nova movimentação</h2>
+<section class="card">
+<h2 id="tituloFormulario">➕ Novo lançamento</h2>
 
 <label>Tipo</label>
 <select id="tipo">
-<option value="entrada">Ganho / Entrada</option>
-<option value="saida">Gasto / Saída</option>
-</select>
-
-<label>Categoria</label>
-<select id="categoria">
-<option>Salário</option>
-<option>Entregas</option>
-<option>Alimentação</option>
-<option>Transporte</option>
-<option>Moradia</option>
-<option>Contas</option>
-<option>Lazer</option>
-<option>Compras</option>
-<option>Saúde</option>
-<option>Outros</option>
+<option value="entrada">Entrada</option>
+<option value="saida">Saída</option>
 </select>
 
 <label>Descrição</label>
-<input id="descricao" placeholder="Ex: Salário, comida...">
+<input id="descricao" placeholder="Ex.: Salário, mercado...">
 
 <label>Valor (R$)</label>
 <input id="valor" type="number" min="0.01" step="0.01" placeholder="0,00">
 
-<button class="principal" id="botaoSalvar" onclick="adicionar()">Adicionar movimentação</button>
-<button class="principal secundario" id="cancelarEdicao" onclick="cancelarEdicao()" style="display:none">Cancelar edição</button>
-</div>
+<label>Categoria</label>
+<select id="categoria">
+<option>Salário</option>
+<option>Alimentação</option>
+<option>Moradia</option>
+<option>Transporte</option>
+<option>Compras</option>
+<option>Lazer</option>
+<option>Saúde</option>
+<option>Contas</option>
+<option>Outros</option>
+</select>
 
-<div class="card">
+<button onclick="salvarLancamento()" id="botaoSalvar">Adicionar lançamento</button>
+<button class="secondary hidden" id="cancelarEdicao" onclick="cancelarEdicao()">Cancelar</button>
+</section>
+
+<section class="card">
 <h2>📋 Histórico</h2>
 <div id="historico"></div>
-</div>
+</section>
 
-<div class="card">
-<h2>💾 Segurança dos dados</h2>
-<p class="mini">Salve uma cópia dos seus registros para não correr o risco de perdê-los.</p>
-<div class="acoes">
-<button onclick="backup()">Fazer backup</button>
-<button class="secundario" onclick="document.getElementById('arquivo').click()">Restaurar</button>
+<section class="card">
+<h2>🎯 Minhas metas</h2>
+<p class="muted">Crie objetivos e acompanhe suas economias.</p>
+
+<label>Nome da meta</label>
+<input id="nomeMeta" placeholder="Ex.: Comprar uma moto">
+
+<label>Valor desejado (R$)</label>
+<input id="valorMeta" type="number" min="0.01" step="0.01" placeholder="Ex.: 5000">
+
+<label>Quanto já tenho guardado? (R$)</label>
+<input id="inicialMeta" type="number" min="0" step="0.01" placeholder="0,00">
+
+<button onclick="criarMeta()">Criar meta</button>
+<div id="listaMetas"></div>
+</section>
+
+<section class="card">
+<h2>💾 Backup dos dados</h2>
+<p class="muted">Exporte uma cópia dos seus lançamentos e metas.</p>
+<div class="actions">
+<button onclick="exportarBackup()">Exportar backup</button>
+<button class="secondary" onclick="document.getElementById('arquivoBackup').click()">Importar backup</button>
 </div>
-<input type="file" id="arquivo" accept=".json,application/json" style="display:none" onchange="restaurar(event)">
+<input id="arquivoBackup" type="file" accept=".json,application/json" class="hidden" onchange="importarBackup(event)">
+</section>
+
+<footer>Meu Bolso 3.0 • Controle suas finanças</footer>
 </div>
 
 <script>
-let dados=JSON.parse(localStorage.getItem("meuBolso"))||[];
+const CHAVE="meuBolso";
+const CHAVE_METAS="meuBolsoMetas";
+
+let lancamentos=[];
+let metas=[];
 let editando=null;
 
-function dinheiro(valor){
-return valor.toLocaleString("pt-BR",{
-style:"currency",currency:"BRL"
-});
+try{
+ lancamentos=JSON.parse(localStorage.getItem(CHAVE)||"[]");
+ metas=JSON.parse(localStorage.getItem(CHAVE_METAS)||"[]");
+ if(!Array.isArray(lancamentos))lancamentos=[];
+ if(!Array.isArray(metas))metas=[];
+}catch(e){
+ lancamentos=[];
+ metas=[];
 }
 
-function dataISO(item){
-if(item.dataISO) return item.dataISO;
-
-if(item.data){
-let p=item.data.split("/");
-if(p.length===3){
-return p[2]+"-"+p[1].padStart(2,"0")+"-"+p[0].padStart(2,"0");
-}
+function dinheiro(v){
+ return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 }
 
-return "";
+function salvarDados(){
+ localStorage.setItem(CHAVE,JSON.stringify(lancamentos));
+}
+
+function salvarMetas(){
+ localStorage.setItem(CHAVE_METAS,JSON.stringify(metas));
+}
+
+function escapar(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function dataISO(x){
+ if(x.dataISO)return x.dataISO;
+ if(x.data){
+  const p=x.data.split("/");
+  if(p.length===3){
+   return p[2]+"-"+p[1].padStart(2,"0")+"-"+p[0].padStart(2,"0");
+  }
+ }
+ return "";
 }
 
 function mesAtual(){
-let d=new Date();
-return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 }
 
-function atualizar(){
-
-let entradas=0,saidas=0;
-
-dados.forEach(item=>{
-if(item.tipo==="entrada") entradas+=Number(item.valor);
-else saidas+=Number(item.valor);
-});
-
-document.getElementById("saldo").textContent=dinheiro(entradas-saidas);
-document.getElementById("entradas").textContent=dinheiro(entradas);
-document.getElementById("saidas").textContent=dinheiro(saidas);
-
-let mes=document.getElementById("mes").value||mesAtual();
-
-let mensal=dados.filter(item=>dataISO(item).startsWith(mes));
-
-let em=0,sm=0;
-
-mensal.forEach(item=>{
-if(item.tipo==="entrada") em+=Number(item.valor);
-else sm+=Number(item.valor);
-});
-
-document.getElementById("ganhosMes").textContent=dinheiro(em);
-document.getElementById("gastosMes").textContent=dinheiro(sm);
-document.getElementById("saldoMes").textContent=dinheiro(em-sm);
-
-let lista=document.getElementById("historico");
-lista.innerHTML="";
-
-let ordenados=dados.slice().reverse();
-
-if(ordenados.length===0){
-lista.innerHTML="<p class='vazio'>Nenhuma movimentação ainda.</p>";
+function preencherMeses(){
+ const select=document.getElementById("mesFiltro");
+ let html="";
+ for(let i=0;i<12;i++){
+  const d=new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth()-i);
+  const chave=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  const nome=d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  html+=`<option value="${chave}">${nome}</option>`;
+ }
+ select.innerHTML=html;
+ select.value=mesAtual();
 }
 
-ordenados.forEach(item=>{
-let div=document.createElement("div");
-div.className="item";
+function renderizar(){
+ const entradas=lancamentos.filter(x=>x.tipo==="entrada").reduce((s,x)=>s+Number(x.valor),0);
+ const saidas=lancamentos.filter(x=>x.tipo==="saida").reduce((s,x)=>s+Number(x.valor),0);
 
-let info=document.createElement("div");
-let nome=document.createElement("strong");
-nome.textContent=item.descricao;
+ document.getElementById("saldo").textContent=dinheiro(entradas-saidas);
+ document.getElementById("totalEntradas").textContent=dinheiro(entradas);
+ document.getElementById("totalSaidas").textContent=dinheiro(saidas);
 
-let data=document.createElement("small");
-data.textContent=(item.categoria||"Outros")+" • "+(item.data||"");
+ const mes=document.getElementById("mesFiltro").value;
+ const lista=lancamentos.filter(x=>dataISO(x).startsWith(mes));
+ const em=lista.filter(x=>x.tipo==="entrada").reduce((s,x)=>s+Number(x.valor),0);
+ const sm=lista.filter(x=>x.tipo==="saida").reduce((s,x)=>s+Number(x.valor),0);
 
-info.append(nome,data);
+ document.getElementById("mesEntradas").textContent=dinheiro(em);
+ document.getElementById("mesSaidas").textContent=dinheiro(sm);
 
-let direita=document.createElement("div");
-direita.style.textAlign="right";
+ const historico=document.getElementById("historico");
 
-let preco=document.createElement("strong");
-preco.className=item.tipo==="entrada"?"verde":"vermelho";
-preco.textContent=(item.tipo==="entrada"?"+ ":"- ")+dinheiro(Number(item.valor));
+ if(!lancamentos.length){
+  historico.innerHTML='<div class="empty">Nenhum lançamento ainda.</div>';
+ }else{
+  historico.innerHTML=[...lancamentos].sort((a,b)=>b.id-a.id).map(x=>`
+   <div class="transaction">
+    <div class="transaction-top">
+     <div>
+      <strong>${escapar(x.descricao||"Sem descrição")}</strong><br>
+      <small>${escapar(x.categoria||"Outros")} • ${escapar(x.data||"")}</small>
+     </div>
+     <strong class="${x.tipo==="entrada"?"green":"red"}">${x.tipo==="entrada"?"+":"-"} ${dinheiro(x.valor)}</strong>
+    </div>
+    <div class="actions">
+     <button class="secondary small" onclick="editarLancamento(${Number(x.id)})">Editar</button>
+     <button class="danger small" onclick="excluirLancamento(${Number(x.id)})">Excluir</button>
+    </div>
+   </div>`).join("");
+ }
 
-let botoes=document.createElement("div");
-
-let editar=document.createElement("button");
-editar.className="editar";
-editar.textContent="Editar";
-editar.onclick=()=>editarItem(item.id);
-
-let excluir=document.createElement("button");
-excluir.className="excluir";
-excluir.textContent="Excluir";
-excluir.onclick=()=>remover(item.id);
-
-botoes.append(editar,excluir);
-direita.append(preco,botoes);
-div.append(info,direita);
-lista.append(div);
-});
-
-desenharGrafico();
+ renderizarGrafico();
+ renderizarMetas();
 }
 
-function adicionar(){
+function salvarLancamento(){
+ const tipo=document.getElementById("tipo").value;
+ const descricao=document.getElementById("descricao").value.trim();
+ const valor=Number(document.getElementById("valor").value);
+ const categoria=document.getElementById("categoria").value;
 
-let tipo=document.getElementById("tipo").value;
-let categoria=document.getElementById("categoria").value;
-let descricao=document.getElementById("descricao").value.trim();
-let valor=Number(document.getElementById("valor").value);
+ if(!descricao||!Number.isFinite(valor)||valor<=0){
+  alert("Informe uma descrição e um valor maior que zero.");
+  return;
+ }
 
-if(!descricao||!Number.isFinite(valor)||valor<=0){
-alert("Preencha a descrição e um valor válido.");
-return;
+ if(editando!==null){
+  const item=lancamentos.find(x=>x.id===editando);
+  if(item){
+   item.tipo=tipo;
+   item.descricao=descricao;
+   item.valor=valor;
+   item.categoria=categoria;
+  }
+ }else{
+  const d=new Date();
+  lancamentos.push({
+   id:Date.now(),
+   tipo:tipo,
+   descricao:descricao,
+   valor:valor,
+   categoria:categoria,
+   data:d.toLocaleDateString("pt-BR"),
+   dataISO:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")
+  });
+ }
+
+ salvarDados();
+ cancelarEdicao();
+ renderizar();
 }
 
-if(editando!==null){
+function editarLancamento(id){
+ const x=lancamentos.find(x=>x.id===id);
+ if(!x)return;
 
-let item=dados.find(x=>x.id===editando);
-
-if(item){
-item.tipo=tipo;
-item.categoria=categoria;
-item.descricao=descricao;
-item.valor=valor;
-}
-
-editando=null;
-
-}else{
-
-let agora=new Date();
-let iso=agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0")+"-"+String(agora.getDate()).padStart(2,"0");
-
-dados.push({
-id:Date.now(),
-tipo,
-categoria,
-descricao,
-valor,
-data:agora.toLocaleDateString("pt-BR"),
-dataISO:iso
-});
-
-}
-
-salvar();
-limparFormulario();
-}
-
-function editarItem(id){
-
-let item=dados.find(x=>x.id===id);
-if(!item)return;
-
-editando=id;
-
-document.getElementById("tipo").value=item.tipo;
-document.getElementById("categoria").value=item.categoria||"Outros";
-document.getElementById("descricao").value=item.descricao;
-document.getElementById("valor").value=item.valor;
-
-document.getElementById("botaoSalvar").textContent="Salvar alterações";
-document.getElementById("cancelarEdicao").style.display="block";
-
-window.scrollTo({top:0,behavior:"smooth"});
+ editando=id;
+ document.getElementById("tipo").value=x.tipo;
+ document.getElementById("descricao").value=x.descricao;
+ document.getElementById("valor").value=x.valor;
+ document.getElementById("categoria").value=x.categoria||"Outros";
+ document.getElementById("tituloFormulario").textContent="✏️ Editar lançamento";
+ document.getElementById("botaoSalvar").textContent="Salvar alterações";
+ document.getElementById("cancelarEdicao").classList.remove("hidden");
+ document.getElementById("tituloFormulario").scrollIntoView({behavior:"smooth"});
 }
 
 function cancelarEdicao(){
-editando=null;
-limparFormulario();
+ editando=null;
+ document.getElementById("tipo").value="entrada";
+ document.getElementById("descricao").value="";
+ document.getElementById("valor").value="";
+ document.getElementById("categoria").value="Salário";
+ document.getElementById("tituloFormulario").textContent="➕ Novo lançamento";
+ document.getElementById("botaoSalvar").textContent="Adicionar lançamento";
+ document.getElementById("cancelarEdicao").classList.add("hidden");
 }
 
-function limparFormulario(){
-document.getElementById("descricao").value="";
-document.getElementById("valor").value="";
-document.getElementById("botaoSalvar").textContent="Adicionar movimentação";
-document.getElementById("cancelarEdicao").style.display="none";
+function excluirLancamento(id){
+ if(!confirm("Deseja excluir este lançamento?"))return;
+ lancamentos=lancamentos.filter(x=>x.id!==id);
+ salvarDados();
+ renderizar();
 }
 
-function remover(id){
-if(confirm("Deseja excluir esta movimentação?")){
-dados=dados.filter(item=>item.id!==id);
-salvar();
-}
-}
+function renderizarGrafico(){
+ const el=document.getElementById("grafico");
+ const dados=[];
 
-function salvar(){
-localStorage.setItem("meuBolso",JSON.stringify(dados));
-atualizar();
-}
+ for(let i=5;i>=0;i--){
+  const d=new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth()-i);
 
-function desenharGrafico(){
+  const chave=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  const nome=d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","");
 
-let canvas=document.getElementById("grafico");
-let largura=canvas.clientWidth;
-let altura=230;
-let escala=window.devicePixelRatio||1;
+  const entradas=lancamentos.filter(x=>x.tipo==="entrada"&&dataISO(x).startsWith(chave)).reduce((s,x)=>s+Number(x.valor),0);
+  const saidas=lancamentos.filter(x=>x.tipo==="saida"&&dataISO(x).startsWith(chave)).reduce((s,x)=>s+Number(x.valor),0);
 
-canvas.width=largura*escala;
-canvas.height=altura*escala;
+  dados.push({nome,entradas,saidas});
+ }
 
-let ctx=canvas.getContext("2d");
-ctx.scale(escala,escala);
-ctx.clearRect(0,0,largura,altura);
+ const max=Math.max(1,...dados.flatMap(x=>[x.entradas,x.saidas]));
 
-let meses=[];
-let selecionado=document.getElementById("mes").value||mesAtual();
-let partes=selecionado.split("-");
-
-let ano=Number(partes[0]);
-let mes=Number(partes[1])-1;
-
-for(let i=5;i>=0;i--){
-let d=new Date(ano,mes-i,1);
-meses.push({
-chave:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),
-nome:d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")
-});
+ el.innerHTML=dados.map(x=>`
+  <div class="bar-group">
+   <div class="bar-value">${Math.round(x.entradas)}</div>
+   <div class="bar" title="Entradas: ${dinheiro(x.entradas)}" style="height:${Math.max(2,x.entradas/max*85)}%"></div>
+   <div class="bar" title="Saídas: ${dinheiro(x.saidas)}" style="height:${Math.max(2,x.saidas/max*85)}%;background:#e16b72"></div>
+   <div class="bar-label">${x.nome}</div>
+  </div>`).join("");
 }
 
-let totais=meses.map(m=>{
-let entrada=0,saida=0;
+function criarMeta(){
+ const nome=document.getElementById("nomeMeta").value.trim();
+ const alvo=Number(document.getElementById("valorMeta").value);
+ const inicial=Number(document.getElementById("inicialMeta").value||0);
 
-dados.forEach(item=>{
-if(dataISO(item).startsWith(m.chave)){
-if(item.tipo==="entrada") entrada+=Number(item.valor);
-else saida+=Number(item.valor);
-}
-});
+ if(!nome||!Number.isFinite(alvo)||alvo<=0||!Number.isFinite(inicial)||inicial<0){
+  alert("Preencha os dados corretamente.");
+  return;
+ }
 
-return {entrada,saida};
-});
+ if(inicial>alvo){
+  alert("O valor guardado não pode ser maior que a meta.");
+  return;
+ }
 
-let maximo=Math.max(1,...totais.flatMap(t=>[t.entrada,t.saida]));
-let topo=15;
-let base=altura-35;
-let disponivel=base-topo;
-let grupo=largura/6;
-let barra=Math.min(17,grupo*0.25);
+ metas.push({
+  id:Date.now(),
+  nome:nome,
+  alvo:alvo,
+  guardado:inicial
+ });
 
-ctx.font="11px Arial";
-ctx.textAlign="center";
+ salvarMetas();
 
-meses.forEach((m,i)=>{
-let x=grupo*i+grupo/2;
-let t=totais[i];
+ document.getElementById("nomeMeta").value="";
+ document.getElementById("valorMeta").value="";
+ document.getElementById("inicialMeta").value="";
 
-let h1=(t.entrada/maximo)*disponivel;
-let h2=(t.saida/maximo)*disponivel;
-
-ctx.fillStyle="#4ade80";
-ctx.fillRect(x-barra-2,base-h1,barra,h1);
-
-ctx.fillStyle="#fb7185";
-ctx.fillRect(x+2,base-h2,barra,h2);
-
-ctx.fillStyle="#cbd5e1";
-ctx.fillText(m.nome,x,altura-12);
-});
-
+ renderizarMetas();
 }
 
-function backup(){
+function renderizarMetas(){
+ const el=document.getElementById("listaMetas");
 
-let arquivo=new Blob(
-[JSON.stringify(dados,null,2)],
-{type:"application/json"}
-);
+ if(!metas.length){
+  el.innerHTML='<div class="empty">Você ainda não criou nenhuma meta.</div>';
+  return;
+ }
 
-let url=URL.createObjectURL(arquivo);
-let a=document.createElement("a");
+ el.innerHTML=metas.map(m=>{
+  const pct=Math.min(100,Math.round(m.guardado/m.alvo*100));
+  const falta=Math.max(0,m.alvo-m.guardado);
 
-a.href=url;
-a.download="meu-bolso-backup.json";
-a.click();
-
-URL.revokeObjectURL(url);
+  return `<div class="goal">
+   <div class="goal-top">
+    <div>
+     <strong>${escapar(m.nome)}</strong><br>
+     <small>${dinheiro(m.guardado)} de ${dinheiro(m.alvo)}</small>
+    </div>
+    <strong class="green">${pct}%</strong>
+   </div>
+   <div class="progress">
+    <div class="progress-fill" style="width:${pct}%"></div>
+   </div>
+   <div class="goal-info">
+    <span>Falta ${dinheiro(falta)}</span>
+    <span>${pct===100?"Meta alcançada!":"Em andamento"}</span>
+   </div>
+   <div class="actions">
+    <button class="small" onclick="adicionarMeta(${Number(m.id)})">+ Guardar dinheiro</button>
+    <button class="secondary small" onclick="editarMeta(${Number(m.id)})">Editar</button>
+    <button class="danger small" onclick="excluirMeta(${Number(m.id)})">Excluir</button>
+   </div>
+  </div>`;
+ }).join("");
 }
 
-function restaurar(event){
+function adicionarMeta(id){
+ const m=metas.find(x=>x.id===id);
+ if(!m)return;
 
-let arquivo=event.target.files[0];
-if(!arquivo)return;
+ const valor=prompt("Quanto deseja adicionar à meta "+m.nome+"? (R$)");
+ if(valor===null)return;
 
-let leitor=new FileReader();
+ const numero=Number(valor.replace(",","."));
 
-leitor.onload=function(){
+ if(!Number.isFinite(numero)||numero<=0){
+  alert("Digite um valor válido.");
+  return;
+ }
 
-try{
-let importados=JSON.parse(leitor.result);
-
-if(!Array.isArray(importados)){
-throw new Error("Arquivo inválido");
+ m.guardado+=numero;
+ salvarMetas();
+ renderizarMetas();
 }
 
-if(!confirm("Restaurar este backup? Os registros atuais serão substituídos.")){
-return;
+function editarMeta(id){
+ const m=metas.find(x=>x.id===id);
+ if(!m)return;
+
+ const nome=prompt("Novo nome da meta:",m.nome);
+ if(nome===null)return;
+
+ const texto=prompt("Novo valor desejado (R$):",m.alvo);
+ if(texto===null)return;
+
+ const alvo=Number(texto.replace(",","."));
+
+ if(!nome.trim()||!Number.isFinite(alvo)||alvo<=0||alvo<m.guardado){
+  alert("Confira os dados. O valor da meta não pode ser menor que o valor guardado.");
+  return;
+ }
+
+ m.nome=nome.trim();
+ m.alvo=alvo;
+ salvarMetas();
+ renderizarMetas();
 }
 
-dados=importados;
-salvar();
-alert("Backup restaurado com sucesso!");
-
-}catch(e){
-alert("Não foi possível ler o arquivo de backup.");
+function excluirMeta(id){
+ if(!confirm("Deseja excluir esta meta?"))return;
+ metas=metas.filter(x=>x.id!==id);
+ salvarMetas();
+ renderizarMetas();
 }
 
-event.target.value="";
-};
-
-leitor.readAsText(arquivo);
+function exportarBackup(){
+ const backup={versao:3,lancamentos:lancamentos,metas:metas};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="backup-meu-bolso.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-document.getElementById("mes").value=mesAtual();
+function importarBackup(event){
+ const arquivo=event.target.files[0];
+ if(!arquivo)return;
 
-window.addEventListener("resize",desenharGrafico);
+ const leitor=new FileReader();
 
-atualizar();
+ leitor.onload=function(){
+  try{
+   const dados=JSON.parse(leitor.result);
 
+   if(!dados||!Array.isArray(dados.lancamentos)||!Array.isArray(dados.metas)){
+    throw new Error("Arquivo inválido");
+   }
+
+   if(!confirm("Importar este backup substituirá os lançamentos e metas atuais. Deseja continuar?"))return;
+
+   lancamentos=dados.lancamentos;
+   metas=dados.metas;
+
+   salvarDados();
+   salvarMetas();
+   renderizar();
+
+   alert("Backup importado com sucesso!");
+  }catch(e){
+   alert("Não foi possível importar. Verifique o arquivo.");
+  }
+
+  event.target.value="";
+ };
+
+ leitor.readAsText(arquivo);
+}
+
+preencherMeses();
+renderizar();
 </script>
 </body>
 </html>
